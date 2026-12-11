@@ -21,73 +21,100 @@ export function HeroSection({ config }: { config: Config }) {
   const hasDistinctMobileImage = Boolean(
     imageUrlMobile && imageUrlMobile !== imageUrl,
   );
-  const heightClass = config.fullHeight
+  const hasTextContent = Boolean(
+    config.eyebrow ||
+      config.heading ||
+      config.subheading ||
+      (config.ctaLabel && config.ctaHref),
+  );
+
+  // Fallback height only when no image is set
+  const fallbackHeightClass = config.fullHeight
     ? "min-h-screen sm:min-h-[85vh]"
     : "min-h-[60vh] sm:min-h-[70vh]";
 
   return (
-    <section className="relative isolate overflow-hidden bg-neutral-900">
+    <section className="relative isolate w-full overflow-hidden bg-neutral-900">
       {hasImage ? (
         <>
           {hasDistinctMobileImage ? (
-            <picture>
-              <source media="(max-width: 640px)" srcSet={imageUrlMobile!} />
+            <>
+              {/* Mobile Image: scales container to mobile image's natural aspect ratio */}
               <Image
-                src={imageUrl || imageUrlMobile!}
-                alt=""
-                fill
+                src={imageUrlMobile!}
+                alt={config.heading || "Hero banner"}
+                width={0}
+                height={0}
                 sizes="100vw"
-                className="object-cover"
+                className="block h-auto w-full sm:hidden"
                 priority
               />
-            </picture>
+              {/* Desktop Image: scales container to desktop image's natural aspect ratio */}
+              <Image
+                src={imageUrl!}
+                alt={config.heading || "Hero banner"}
+                width={0}
+                height={0}
+                sizes="100vw"
+                className="hidden h-auto w-full sm:block"
+                priority
+              />
+            </>
           ) : (
+            /* Single Image across all viewports */
             <Image
               src={(imageUrl || imageUrlMobile)!}
-              alt=""
-              fill
+              alt={config.heading || "Hero banner"}
+              width={0}
+              height={0}
               sizes="100vw"
-              className="object-cover"
+              className="block h-auto w-full"
               priority
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/20" />
+
+          {/* Subtle gradient overlay only if text/CTA is present */}
+          {hasTextContent && (
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/20" />
+          )}
         </>
       ) : (
-        <div className="absolute inset-0 bg-gradient-to-br from-neutral-900 via-neutral-800 to-brand" />
+        <div
+          className={`${fallbackHeightClass} w-full bg-gradient-to-br from-neutral-900 via-neutral-800 to-brand`}
+        />
       )}
 
-      <div
-        className={`relative mx-auto flex ${heightClass} w-full max-w-6xl flex-col justify-end px-4 py-16 sm:px-6 sm:py-24`}
-      >
-        <div
-          className={`max-w-2xl ${
-            align === "center" ? "mx-auto items-center text-center" : ""
-          }`}
-        >
-          {config.eyebrow && (
-            <p className="mb-3 text-eyebrow uppercase text-white/70">
-              {config.eyebrow}
-            </p>
-          )}
-          {config.heading && (
-            <h1 className="text-display text-white">{config.heading}</h1>
-          )}
-          {config.subheading && (
-            <p className="mt-4 max-w-xl text-base text-white/80 sm:text-lg">
-              {config.subheading}
-            </p>
-          )}
-          {config.ctaLabel && config.ctaHref && (
-            <Link
-              href={config.ctaHref}
-              className="mt-8 inline-flex items-center rounded-full bg-white px-6 py-3 text-sm font-medium text-neutral-900 hover:bg-white/90"
-            >
-              {config.ctaLabel}
-            </Link>
-          )}
+      {hasTextContent && (
+        <div className="absolute inset-0 mx-auto flex w-full max-w-6xl flex-col justify-end px-4 py-8 sm:px-6 sm:py-16 lg:py-24">
+          <div
+            className={`max-w-2xl ${
+              align === "center" ? "mx-auto items-center text-center" : ""
+            }`}
+          >
+            {config.eyebrow && (
+              <p className="mb-2 text-eyebrow uppercase text-white/70 sm:mb-3">
+                {config.eyebrow}
+              </p>
+            )}
+            {config.heading && (
+              <h1 className="text-display text-white">{config.heading}</h1>
+            )}
+            {config.subheading && (
+              <p className="mt-2 max-w-xl text-sm text-white/80 sm:mt-4 sm:text-lg">
+                {config.subheading}
+              </p>
+            )}
+            {config.ctaLabel && config.ctaHref && (
+              <Link
+                href={config.ctaHref}
+                className="mt-4 inline-flex items-center rounded-full bg-white px-5 py-2.5 text-sm font-medium text-neutral-900 hover:bg-white/90 sm:mt-8 sm:px-6 sm:py-3"
+              >
+                {config.ctaLabel}
+              </Link>
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }
