@@ -1,3 +1,4 @@
+// storefront/lib/flexi/client.ts
 const API_URL = process.env.API_URL;
 const STOREFRONT_API_KEY = process.env.STOREFRONT_API_KEY;
 

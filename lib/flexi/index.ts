@@ -1,3 +1,4 @@
+// /storefront/lib/flexi/index.ts
 import { flexiFetch } from "./client";
 import type {
   Collection,
