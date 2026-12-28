@@ -7,21 +7,29 @@ import { CartButton } from "./cart-button";
 import { MobileMenu } from "./mobile-menu";
 import { HeaderSearch } from "./header-search";
 
+type NavLink = { href: string; label: string };
+
 type Props = {
   orgName: string;
   slug: string;
   logoUrl: string | null;
   layout: "centered" | "left";
+  navLinks?: NavLink[];
 };
 
-const NAV_LINKS = [
+const DEFAULT_NAV_LINKS: NavLink[] = [
   { href: "/products", label: "Shop" },
   { href: "/collections", label: "Collections" },
 ];
 
-export function Header({ orgName, slug, logoUrl, layout }: Props) {
+export function Header({ orgName, slug, logoUrl, layout, navLinks }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+
+  const links =
+    Array.isArray(navLinks) && navLinks.length > 0
+      ? navLinks
+      : DEFAULT_NAV_LINKS;
 
   const Logo = (
     <Link href="/" className="flex items-center gap-2 shrink-0">
@@ -50,7 +58,7 @@ export function Header({ orgName, slug, logoUrl, layout }: Props) {
             <>
               {/* Left: nav (desktop) */}
               <nav className="hidden md:flex md:flex-1 items-center gap-6">
-                {NAV_LINKS.map((link) => (
+                {DEFAULT_NAV_LINKS.map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}
@@ -103,7 +111,7 @@ export function Header({ orgName, slug, logoUrl, layout }: Props) {
               {/* Right: nav + actions */}
               <div className="flex items-center gap-2 md:gap-6">
                 <nav className="hidden md:flex items-center gap-6">
-                  {NAV_LINKS.map((link) => (
+                  {DEFAULT_NAV_LINKS.map((link) => (
                     <Link
                       key={link.href}
                       href={link.href}
@@ -139,7 +147,7 @@ export function Header({ orgName, slug, logoUrl, layout }: Props) {
       <MobileMenu
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
-        links={NAV_LINKS}
+        links={links}
       />
 
       {searchOpen && (

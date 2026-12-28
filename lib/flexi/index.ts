@@ -275,11 +275,25 @@ export type Org = {
     primaryColor: string;
     accentColor: string;
     headerLayout: "centered" | "left";
+    fontPairing: "modern" | "editorial" | "luxury" | "mono";
     published: boolean;
+    navigation: Array<{ label: string; href: string }>;
+    footer: {
+      shopLinks: Array<{ label: string; href: string }>;
+      infoLinks: Array<{ label: string; href: string }>;
+      socials: {
+        instagram?: string;
+        tiktok?: string;
+        facebook?: string;
+        x?: string;
+        whatsapp?: string;
+      };
+    };
     homepageSections: Array<{
       id: string;
       type: string;
       config: Record<string, any>;
+      visible: boolean;
     }>;
     announcement: {
       text: string;
@@ -313,12 +327,25 @@ type ApiOrgResponse = {
       timezone?: string;
     };
     website?: {
+      navigation: Array<{ label: string; href: string }>;
+      footer: {
+        shopLinks: Array<{ label: string; href: string }>;
+        infoLinks: Array<{ label: string; href: string }>;
+        socials: {
+          instagram?: string;
+          tiktok?: string;
+          facebook?: string;
+          x?: string;
+          whatsapp?: string;
+        };
+      };
       logoUrl?: string | null;
       faviconUrl?: string | null;
       tagline?: string | null;
       primaryColor?: string;
       accentColor?: string;
       headerLayout?: "centered" | "left";
+      fontPairing: "modern" | "editorial" | "luxury" | "mono";
       published?: boolean;
       homepage?: {
         sections?: Array<{
@@ -370,6 +397,7 @@ export async function getOrg(orgSlug: string): Promise<Org | null> {
       tags: [`org-${orgSlug}`],
     });
 
+    
     const o = res.organization;
     const currency = o.settings?.currency || "KES";
 
@@ -387,12 +415,14 @@ export async function getOrg(orgSlug: string): Promise<Org | null> {
         accentColor: o.website?.accentColor || "#2563eb",
         headerLayout:
           o.website?.headerLayout === "centered" ? "centered" : "left",
+        fontPairing: (o.website?.fontPairing as any) || "modern",
         published: o.website?.published === true,
         homepageSections: Array.isArray(o.website?.homepage?.sections)
           ? o.website.homepage.sections.map((s) => ({
               id: s.id,
               type: s.type,
               config: s.config || {},
+              visible: s.visible !== false,
             }))
           : [],
         announcement: o.website?.announcement?.text
@@ -402,6 +432,31 @@ export async function getOrg(orgSlug: string): Promise<Org | null> {
               isActive: o.website.announcement.isActive !== false,
             }
           : null,
+          navigation: Array.isArray(o.website?.navigation)
+          ? o.website.navigation
+          : [
+              { label: "Shop", href: "/products" },
+              { label: "Collections", href: "/collections" },
+            ],
+        footer: {
+          shopLinks: Array.isArray(o.website?.footer?.shopLinks)
+            ? o.website.footer.shopLinks
+            : [
+                { label: "Shop", href: "/products" },
+                { label: "Collections", href: "/collections" },
+                { label: "Cart", href: "/cart" },
+              ],
+          infoLinks: Array.isArray(o.website?.footer?.infoLinks)
+            ? o.website.footer.infoLinks
+            : [
+                { label: "About", href: "/about" },
+                { label: "Contact", href: "/contact" },
+                { label: "Shipping", href: "/shipping" },
+                { label: "Returns", href: "/returns" },
+                { label: "Privacy", href: "/privacy" },
+              ],
+          socials: o.website?.footer?.socials || {},
+        },
       },
       location: o.location
         ? {
@@ -610,14 +665,17 @@ export async function getOrgClient(orgSlug: string): Promise<Org | null> {
         accentColor: o.website?.accentColor || "#2563eb",
         headerLayout:
           o.website?.headerLayout === "centered" ? "centered" : "left",
+        fontPairing: (o.website?.fontPairing as any) || "modern",
         published: o.website?.published === true,
         homepageSections: Array.isArray(o.website?.homepage?.sections)
-        ? o.website.homepage.sections.map((s: any) => ({
-            id: s.id,
-            type: s.type,
-            config: s.config || {},
-          }))
-        : [],
+          ? o.website.homepage.sections.map((s: any) => ({
+              id: s.id,
+              type: s.type,
+              visible: s.visible !== false,
+              config: s.config || {},
+            }))
+          : [],
+
         announcement: o.website?.announcement?.text
           ? {
               text: o.website.announcement.text,
@@ -625,6 +683,31 @@ export async function getOrgClient(orgSlug: string): Promise<Org | null> {
               isActive: o.website.announcement.isActive !== false,
             }
           : null,
+        navigation: Array.isArray(o.website?.navigation)
+          ? o.website.navigation
+          : [
+              { label: "Shop", href: "/products" },
+              { label: "Collections", href: "/collections" },
+            ],
+        footer: {
+          shopLinks: Array.isArray(o.website?.footer?.shopLinks)
+            ? o.website.footer.shopLinks
+            : [
+                { label: "Shop", href: "/products" },
+                { label: "Collections", href: "/collections" },
+                { label: "Cart", href: "/cart" },
+              ],
+          infoLinks: Array.isArray(o.website?.footer?.infoLinks)
+            ? o.website.footer.infoLinks
+            : [
+                { label: "About", href: "/about" },
+                { label: "Contact", href: "/contact" },
+                { label: "Shipping", href: "/shipping" },
+                { label: "Returns", href: "/returns" },
+                { label: "Privacy", href: "/privacy" },
+              ],
+          socials: o.website?.footer?.socials || {},
+        },
       },
       location: o.location
         ? {

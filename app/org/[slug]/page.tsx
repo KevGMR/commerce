@@ -11,26 +11,23 @@ export default async function OrgHome({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-
-  const [org, products, collections] = await Promise.all([
-    getOrg(slug),
-    getProducts(slug, { limit: 8 }),
-    getCollections(slug),
-  ]);
+  const org = await getOrg(slug);
 
   if (!org) return null;
 
   const sections = org.website.homepageSections || [];
   const currency = org.currency;
 
-  // If the org has built a homepage, render that.
+  // If the org has built a homepage, skip fallback product/collection fetches.
   if (sections.length > 0) {
     return (
       <div className="flex flex-col">
         {sections.map((section) => (
-          <Suspense key={section.id} fallback={<div className="min-h-[200px]" />}>
+          <Suspense
+            key={section.id}
+            fallback={<div className="min-h-[200px]" />}
+          >
             <HomepageSection
-              key={section.id}
               section={section}
               slug={slug}
               currency={currency}
@@ -42,6 +39,11 @@ export default async function OrgHome({
   }
 
   // Fallback: the original hardcoded homepage for orgs without sections.
+  const [products, collections] = await Promise.all([
+    getProducts(slug, { limit: 8 }),
+    getCollections(slug),
+  ]);
+
   return (
     <div className="flex flex-col">
       {/* Hero */}

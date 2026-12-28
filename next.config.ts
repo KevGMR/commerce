@@ -13,6 +13,7 @@ export default {
         pathname: "/s/files/**",
       },
       { protocol: "https", hostname: "images.unsplash.com" },
+      { protocol: "https", hostname: "**" },
     ],
   },
 };

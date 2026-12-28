@@ -7,10 +7,13 @@ import { BannerSection } from "./banner";
 import { FeaturedCategorySection } from "./featured-category";
 import { ImageTextSection } from "./image-text";
 import { AnnouncementSection } from "./announcement";
+import { FaqSection } from "./faq";
+import { NewsletterSection } from "./newsletter";
 
 type Section = {
   id: string;
   type: string;
+  visible?: boolean;
   config: Record<string, any>;
 };
 
@@ -23,6 +26,8 @@ export async function HomepageSection({
   slug: string;
   currency: string;
 }) {
+  if (section.visible === false) return null;
+
   switch (section.type) {
     case "hero":
       return <HeroSection config={section.config} />;
@@ -54,6 +59,10 @@ export async function HomepageSection({
       return <AnnouncementSection config={section.config} />;
     case "trust-strip":
       return <TrustStripSection config={section.config} />;
+    case "faq":
+      return <FaqSection config={section.config} />;
+    case "newsletter":
+      return <NewsletterSection config={section.config} slug={slug} />;
     default:
       return null;
   }

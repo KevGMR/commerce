@@ -10,6 +10,7 @@ type Config = {
   imagePosition?: "left" | "right";
   ctaLabel?: string;
   ctaHref?: string;
+  alt?: string;
 };
 
 export function ImageTextSection({ config }: { config: Config }) {
@@ -21,6 +22,7 @@ export function ImageTextSection({ config }: { config: Config }) {
   const imagePosition = config.imagePosition === "right" ? "right" : "left";
   const ctaLabel = config.ctaLabel?.trim();
   const ctaHref = config.ctaHref?.trim();
+  const resolvedAlt = config.alt?.trim() || heading || "";
 
   if (!heading && !subheading && !body && !imageUrl) return null;
 
@@ -87,14 +89,15 @@ export function ImageTextSection({ config }: { config: Config }) {
             <>
               <Image
                 src={mobileImageUrl}
-                alt={heading || ""}
+                alt={resolvedAlt}
                 fill
                 sizes="(min-width: 768px) 0px, 100vw"
                 className="object-cover md:hidden"
+                
               />
               <Image
                 src={desktopImageUrl}
-                alt={heading || ""}
+                alt={resolvedAlt}
                 fill
                 sizes="(min-width: 768px) 50vw, 0px"
                 className="hidden object-cover md:block"
@@ -103,7 +106,7 @@ export function ImageTextSection({ config }: { config: Config }) {
           ) : (
             <Image
               src={desktopImageUrl}
-              alt={heading || ""}
+              alt={resolvedAlt}
               fill
               sizes="(min-width: 768px) 50vw, 100vw"
               className="object-cover"
