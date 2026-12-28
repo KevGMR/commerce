@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { notFound } from "next/navigation";
 import {
   Plus_Jakarta_Sans,
@@ -55,7 +55,14 @@ const FONT_VARIABLES = [
   jetbrainsMono.variable,
 ].join(" ");
 
-const FONT_PAIRINGS: Record<string, { heading: string; body: string }> = {
+type FontPairingKey = "modern" | "editorial" | "luxury" | "mono";
+
+interface FontPairingConfig {
+  heading: string;
+  body: string;
+}
+
+const FONT_PAIRINGS: Record<FontPairingKey, FontPairingConfig> = {
   modern: {
     heading: "var(--font-jakarta), sans-serif",
     body: "var(--font-jakarta), sans-serif",
@@ -73,6 +80,13 @@ const FONT_PAIRINGS: Record<string, { heading: string; body: string }> = {
     body: "var(--font-mono), monospace",
   },
 };
+
+function resolveFontPairing(pairing?: string | null): FontPairingConfig {
+  if (pairing && pairing in FONT_PAIRINGS) {
+    return FONT_PAIRINGS[pairing as FontPairingKey] ?? FONT_PAIRINGS.modern;
+  }
+  return FONT_PAIRINGS.modern;
+}
 
 export async function generateMetadata({
   params,
@@ -113,15 +127,14 @@ export default async function OrgLayout({
     notFound();
   }
 
-  const fonts =
-    FONT_PAIRINGS[org.website.fontPairing] || FONT_PAIRINGS.modern;
+  const fonts = resolveFontPairing(org.website.fontPairing);
 
   const brandVars = {
     "--color-brand": org.website.primaryColor,
     "--color-accent": org.website.accentColor,
     "--font-heading": fonts.heading,
     "--font-body": fonts.body,
-  } as React.CSSProperties;
+  } as CSSProperties;
 
   const rootStyleText = `:root{${Object.entries(brandVars)
     .map(([k, v]) => `${k}:${v}`)
