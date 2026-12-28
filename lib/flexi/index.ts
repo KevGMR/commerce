@@ -327,11 +327,11 @@ type ApiOrgResponse = {
       timezone?: string;
     };
     website?: {
-      navigation: Array<{ label: string; href: string }>;
-      footer: {
-        shopLinks: Array<{ label: string; href: string }>;
-        infoLinks: Array<{ label: string; href: string }>;
-        socials: {
+      navigation?: Array<{ label: string; href: string }>;
+      footer?: {
+        shopLinks?: Array<{ label: string; href: string }>;
+        infoLinks?: Array<{ label: string; href: string }>;
+        socials?: {
           instagram?: string;
           tiktok?: string;
           facebook?: string;
@@ -339,18 +339,19 @@ type ApiOrgResponse = {
           whatsapp?: string;
         };
       };
+      fontPairing?: "modern" | "editorial" | "luxury" | "mono"
       logoUrl?: string | null;
       faviconUrl?: string | null;
       tagline?: string | null;
       primaryColor?: string;
       accentColor?: string;
       headerLayout?: "centered" | "left";
-      fontPairing: "modern" | "editorial" | "luxury" | "mono";
       published?: boolean;
       homepage?: {
         sections?: Array<{
           id: string;
           type: string;
+          visible?: boolean;
           config: Record<string, any>;
         }>;
       };
