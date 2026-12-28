@@ -1,4 +1,5 @@
 import { HeroSection } from "./hero";
+import { HeroSliderSection } from "./hero-slider";
 import { FeaturedProductsSection } from "./featured-products";
 import { CollectionSection } from "./collection";
 import { RichTextSection } from "./rich-text";
@@ -21,16 +22,30 @@ export async function HomepageSection({
   section,
   slug,
   currency,
+  isPrimaryHeading = false,
 }: {
   section: Section;
   slug: string;
   currency: string;
+  isPrimaryHeading?: boolean;
 }) {
   if (section.visible === false) return null;
 
   switch (section.type) {
     case "hero":
-      return <HeroSection config={section.config} />;
+      return (
+        <HeroSection
+          config={section.config}
+          isPrimaryHeading={isPrimaryHeading}
+        />
+      );
+    case "hero-slider":
+      return (
+        <HeroSliderSection
+          config={section.config}
+          isPrimaryHeading={isPrimaryHeading}
+        />
+      );
     case "featured-products":
       return (
         <FeaturedProductsSection

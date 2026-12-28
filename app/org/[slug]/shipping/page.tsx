@@ -1,8 +1,28 @@
+
 import type { Metadata } from "next";
+import { getStorefrontPage } from "lib/flexi";
+import { StorefrontPageContent } from "components/storefront-page";
 
 export const metadata: Metadata = { title: "Shipping" };
 
-export default function ShippingPage() {
+export default async function ShippingPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const cmsPage = await getStorefrontPage(slug, "shipping");
+
+  const blocks = cmsPage?.doc?.content;
+  if (Array.isArray(blocks) && blocks.length > 0) {
+    return (
+      <StorefrontPageContent
+        title={cmsPage?.title || "Shipping"}
+        doc={cmsPage?.doc}
+      />
+    );
+  }
+
   return (
     <article className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
       <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -31,17 +51,17 @@ export default function ShippingPage() {
 
         <Section title="Tracking your order">
           <p>
-            <em>Placeholder.</em> Once your order ships, you'll receive an SMS
-            with a tracking number. You can use it to follow your delivery on
-            our courier partner's site.
+            <em>Placeholder.</em> Once your order ships, you&apos;ll receive an
+            SMS with a tracking number. You can use it to follow your delivery
+            on our courier partner&apos;s site.
           </p>
         </Section>
 
         <Section title="Delivery areas">
           <p>
             <em>Placeholder.</em> We currently deliver to all major towns in
-            Kenya. If you're outside our delivery area, contact us and we'll
-            find a solution.
+            Kenya. If you&apos;re outside our delivery area, contact us and
+            we&apos;ll find a solution.
           </p>
         </Section>
       </div>

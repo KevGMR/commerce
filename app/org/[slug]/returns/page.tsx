@@ -1,8 +1,28 @@
+
 import type { Metadata } from "next";
+import { getStorefrontPage } from "lib/flexi";
+import { StorefrontPageContent } from "components/storefront-page";
 
 export const metadata: Metadata = { title: "Returns" };
 
-export default function ReturnsPage() {
+export default async function ReturnsPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const cmsPage = await getStorefrontPage(slug, "returns");
+
+  const blocks = cmsPage?.doc?.content;
+  if (Array.isArray(blocks) && blocks.length > 0) {
+    return (
+      <StorefrontPageContent
+        title={cmsPage?.title || "Returns & refunds"}
+        doc={cmsPage?.doc}
+      />
+    );
+  }
+
   return (
     <article className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
       <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -25,14 +45,14 @@ export default function ReturnsPage() {
           <p>
             <em>Placeholder.</em> Most items can be returned. Exceptions
             include perishable goods, personal care items that have been
-            opened, and items marked "final sale."
+            opened, and items marked &ldquo;final sale.&rdquo;
           </p>
         </Section>
 
         <Section title="How to start a return">
           <p>
             <em>Placeholder.</em> Contact our support team with your order
-            number and reason for return. We'll arrange pickup or provide a
+            number and reason for return. We&apos;ll arrange pickup or provide a
             return address.
           </p>
         </Section>

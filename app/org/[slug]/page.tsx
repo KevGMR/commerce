@@ -1,3 +1,5 @@
+// storefront/app/org/[slug]/page.tsx
+
 import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -18,6 +20,13 @@ export default async function OrgHome({
   const sections = org.website.homepageSections || [];
   const currency = org.currency;
 
+  const primaryHeroId =
+    sections.find(
+      (s) =>
+        s.visible !== false &&
+        (s.type === "hero" || s.type === "hero-slider"),
+    )?.id ?? null;
+
   // If the org has built a homepage, skip fallback product/collection fetches.
   if (sections.length > 0) {
     return (
@@ -31,6 +40,7 @@ export default async function OrgHome({
               section={section}
               slug={slug}
               currency={currency}
+              isPrimaryHeading={section.id === primaryHeroId}
             />
           </Suspense>
         ))}

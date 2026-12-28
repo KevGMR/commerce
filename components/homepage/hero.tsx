@@ -14,7 +14,13 @@ type Config = {
   fullHeight?: boolean;
 };
 
-export function HeroSection({ config }: { config: Config }) {
+export function HeroSection({
+  config,
+  isPrimaryHeading = true,
+}: {
+  config: Config;
+  isPrimaryHeading?: boolean;
+}) {
   const align =
     config.align === "center"
       ? "center"
@@ -44,6 +50,8 @@ export function HeroSection({ config }: { config: Config }) {
         ? "ml-auto items-end text-right"
         : "items-start text-left";
 
+  const HeadingTag = isPrimaryHeading ? "h1" : "h2";
+
   const textOverlay = hasTextContent && (
     <div
       className={`${
@@ -59,7 +67,9 @@ export function HeroSection({ config }: { config: Config }) {
           </p>
         )}
         {config.heading && (
-          <h1 className="text-display text-white">{config.heading}</h1>
+          <HeadingTag className="text-display text-white">
+            {config.heading}
+          </HeadingTag>
         )}
         {config.subheading && (
           <p className="mt-2 max-w-xl text-sm text-white/80 sm:mt-4 sm:text-lg">
@@ -78,7 +88,6 @@ export function HeroSection({ config }: { config: Config }) {
     </div>
   );
 
-  // Mode 1: Full-viewport height (explicitly toggled on)
   if (config.fullHeight) {
     return (
       <section className="relative isolate w-full overflow-hidden bg-neutral-900">
@@ -125,7 +134,6 @@ export function HeroSection({ config }: { config: Config }) {
     );
   }
 
-  // Mode 2: Natural image aspect ratio scaling (default)
   return (
     <section className="relative isolate w-full overflow-hidden bg-neutral-900">
       {hasImage ? (

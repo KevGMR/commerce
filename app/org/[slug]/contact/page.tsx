@@ -1,5 +1,7 @@
+
 import type { Metadata } from "next";
-import { getOrg } from "lib/flexi";
+import { getOrg, getStorefrontPage } from "lib/flexi";
+import { StorefrontPageContent } from "components/storefront-page";
 
 export const metadata: Metadata = { title: "Contact" };
 
@@ -9,8 +11,21 @@ export default async function ContactPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const org = await getOrg(slug);
+  const [org, cmsPage] = await Promise.all([
+    getOrg(slug),
+    getStorefrontPage(slug, "contact"),
+  ]);
   if (!org) return null;
+
+  const blocks = cmsPage?.doc?.content;
+  if (Array.isArray(blocks) && blocks.length > 0) {
+    return (
+      <StorefrontPageContent
+        title={cmsPage?.title || "Contact us"}
+        doc={cmsPage?.doc}
+      />
+    );
+  }
 
   return (
     <article className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
@@ -18,7 +33,7 @@ export default async function ContactPage({
         Contact us
       </h1>
       <p className="mt-4 text-sm text-neutral-600 sm:text-base">
-        We're here to help. Reach out with any questions about your order,
+        We&apos;re here to help. Reach out with any questions about your order,
         products, or shipping.
       </p>
 

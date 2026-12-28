@@ -1,15 +1,36 @@
+
 import type { Metadata } from "next";
+import { getStorefrontPage } from "lib/flexi";
+import { StorefrontPageContent } from "components/storefront-page";
 
 export const metadata: Metadata = { title: "Privacy" };
 
-export default function PrivacyPage() {
+export default async function PrivacyPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const cmsPage = await getStorefrontPage(slug, "privacy");
+
+  const blocks = cmsPage?.doc?.content;
+  if (Array.isArray(blocks) && blocks.length > 0) {
+    return (
+      <StorefrontPageContent
+        title={cmsPage?.title || "Privacy policy"}
+        doc={cmsPage?.doc}
+      />
+    );
+  }
+
   return (
     <article className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
       <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
         Privacy policy
       </h1>
       <p className="mt-4 text-sm text-neutral-500">
-        Last updated: {new Date().toLocaleDateString("en-KE", {
+        Last updated:{" "}
+        {new Date().toLocaleDateString("en-KE", {
           year: "numeric",
           month: "long",
         })}

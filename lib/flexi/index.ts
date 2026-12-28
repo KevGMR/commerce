@@ -740,6 +740,67 @@ export async function getOrgClient(orgSlug: string): Promise<Org | null> {
   }
 }
 
+export type StorefrontPageSlug =
+  | "about"
+  | "contact"
+  | "shipping"
+  | "returns"
+  | "privacy";
+
+export type StorefrontPageDoc = {
+  type?: string;
+  content?: Array<{
+    type: string;
+    text?: string;
+    attrs?: Record<string, any>;
+    marks?: Array<{ type: string; attrs?: { href?: string; target?: string | null } }>;
+    content?: any[];
+  }>;
+};
+
+export type StorefrontPage = {
+  title: string;
+  seoDescription: string;
+  doc: StorefrontPageDoc;
+  updatedAt: string | null;
+};
+
+const ALLOWED_STOREFRONT_PAGE_SLUGS = new Set<StorefrontPageSlug>([
+  "about",
+  "contact",
+  "shipping",
+  "returns",
+  "privacy",
+]);
+
+export async function getStorefrontPage(
+  orgSlug: string,
+  pageSlug: StorefrontPageSlug,
+): Promise<StorefrontPage | null> {
+  if (!ALLOWED_STOREFRONT_PAGE_SLUGS.has(pageSlug)) return null;
+  try {
+    const res = await flexiFetch<{ page?: StorefrontPage }>(
+      `/storefront/pages/${encodeURIComponent(pageSlug)}`,
+      {
+        orgSlug,
+        revalidate: 60,
+        tags: [`org-${orgSlug}`, `page-${orgSlug}-${pageSlug}`],
+      },
+    );
+    if (!res?.page) return null;
+    return {
+      title: res.page.title || "",
+      seoDescription: res.page.seoDescription || "",
+      doc: res.page.doc || { type: "doc", content: [] },
+      updatedAt: res.page.updatedAt ?? null,
+    };
+  } catch (err: any) {
+    if (err?.status === 404) return null;
+    throw err;
+  }
+}
+
+
 // ---------------------------------------------------------------------------
 // Formatting
 // ---------------------------------------------------------------------------

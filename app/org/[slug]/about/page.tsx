@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { getOrg } from "lib/flexi";
+import { getOrg, getStorefrontPage } from "lib/flexi";
+import { StorefrontPageContent } from "components/storefront-page";
 
 export const metadata: Metadata = { title: "About" };
 
@@ -9,8 +10,21 @@ export default async function AboutPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const org = await getOrg(slug);
+  const [org, cmsPage] = await Promise.all([
+    getOrg(slug),
+    getStorefrontPage(slug, "about"),
+  ]);
   if (!org) return null;
+
+  const blocks = cmsPage?.doc?.content;
+  if (Array.isArray(blocks) && blocks.length > 0) {
+    return (
+      <StorefrontPageContent
+        title={cmsPage?.title || `About ${org.name}`}
+        doc={cmsPage?.doc}
+      />
+    );
+  }
 
   return (
     <article className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
@@ -40,7 +54,7 @@ export default async function AboutPage({
           <a href="/contact" className="underline hover:text-brand">
             contact page
           </a>{" "}
-          and we'll get back to you.
+          and we&apos;ll get back to you.
         </p>
       </div>
     </article>
